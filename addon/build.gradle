@@ -1,0 +1,27 @@
+plugins {
+	id 'fabric-loom' version '1.17-SNAPSHOT'
+}
+
+version = "1.20.1"
+base { archivesName = "bbs-minecraft-mcp-bridge" }
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+	// BBS CML is compile-only: it is NOT bundled. CI builds it from source into libs/bbs-cml.jar.
+	modCompileOnly files("libs/bbs-cml.jar")
+}
+
+processResources {
+	inputs.property "version", "0.2.0"
+	filesMatching("fabric.mod.json") { expand "version": "0.2.0" }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 17 }
+java {
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
+}

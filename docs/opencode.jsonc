@@ -1,0 +1,15 @@
+{
+  // OpenCode (format terbaru, mcp.servers) - terverifikasi ke opencode.ai/docs/mcp-servers.
+  // Cara termudah: di Minecraft buka layar MCP lalu klik "Copy OpenCode config" (token sudah terisi).
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "minecraft": {
+        "type": "remote",
+        "url": "http://127.0.0.1:25599/mcp",
+        "oauth": false,
+        "headers": { "Authorization": "Bearer GANTI_DENGAN_TOKEN_DARI_LAYAR_MCP" }
+      }
+    }
+  }
+}

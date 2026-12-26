@@ -1,0 +1,1477 @@
+[
+ {
+  "name": "minecraft_status",
+  "description": "Connection status of the bridge: Minecraft version, loader, world loaded, BBS present. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "minecraft_get_runtime_info",
+  "description": "Minecraft/Fabric/Java versions and loaded mod ids. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "minecraft_get_current_screen",
+  "description": "Class name of the screen currently open, or null. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "minecraft_get_connection_status",
+  "description": "Singleplayer vs multiplayer, integrated server availability and permission level. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "minecraft_get_world_info",
+  "description": "Dimension, time, weather, difficulty, spawn and game mode of the current world. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "minecraft_get_block",
+  "description": "Block id and state at a position (chunk must be loaded). [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "x": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "y": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "z": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "dimension": {
+     "description": "Dimension id, e.g. minecraft:overworld. Defaults to the player's.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_scan_blocks",
+  "description": "Bounded scan of a box; returns palette and non-air blocks. Max 32768 blocks per call. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "y": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "z": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "z"
+     ]
+    },
+    "to": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "y": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "z": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "z"
+     ]
+    },
+    "includeAir": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "from",
+    "to"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_get_loaded_chunks",
+  "description": "Loaded chunk coordinates around the player within a radius. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "radius": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    }
+   }
+  }
+ },
+ {
+  "name": "minecraft_set_block",
+  "description": "Set one block (id plus optional state properties). [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "x": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "y": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "z": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "block": {
+     "type": "string"
+    },
+    "properties": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "x",
+    "y",
+    "z",
+    "block"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_fill_region",
+  "description": "Fill a box with a block. Volumes over 4096 blocks need confirm=true; hard cap 100000. Loaded chunks only. [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "y": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "z": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "z"
+     ]
+    },
+    "to": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "y": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "z": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "z"
+     ]
+    },
+    "block": {
+     "type": "string"
+    },
+    "confirm": {
+     "description": "Must be true for destructive operations",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "from",
+    "to",
+    "block"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_list_entities",
+  "description": "List loaded entities near the player. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "radius": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 128
+    },
+    "type": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "minecraft_get_entity_info",
+  "description": "Details of one entity by uuid. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "uuid"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_spawn_entity",
+  "description": "Spawn an entity type at a position. [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "z": {
+     "type": "number"
+    },
+    "customName": {
+     "type": "string",
+     "maxLength": 64
+    }
+   },
+   "required": [
+    "type",
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_remove_entity",
+  "description": "Remove an entity by uuid (not players). [destructive, server]",
+  "access": "destructive",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "confirm": {
+     "description": "Must be true for destructive operations",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "uuid"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_get_player_info",
+  "description": "Name, uuid, position, rotation, health, food, xp, game mode. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "minecraft_get_player_inventory",
+  "description": "Inventory, hotbar selection, armor and offhand. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "minecraft_set_player_position",
+  "description": "Teleport the local player. [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "z": {
+     "type": "number"
+    },
+    "yaw": {
+     "type": "number"
+    },
+    "pitch": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_send_chat",
+  "description": "Send a chat message as the local player. [modify, client]",
+  "access": "modify",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "message": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 256
+    }
+   },
+   "required": [
+    "message"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_execute_command",
+  "description": "Run a Minecraft command (no leading slash) through the normal command system and permissions. [modify, client]",
+  "access": "modify",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "command": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    }
+   },
+   "required": [
+    "command"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_get_chat_history",
+  "description": "Recent chat lines. [read, client]",
+  "access": "read",
+  "authority": "client",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   }
+  }
+ },
+ {
+  "name": "minecraft_set_time",
+  "description": "Set world time of day in ticks (0 = sunrise, 6000 = noon, 13000 = night). [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "time": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 24000
+    }
+   },
+   "required": [
+    "time"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_set_weather",
+  "description": "Set weather. [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "weather": {
+     "type": "string",
+     "enum": [
+      "clear",
+      "rain",
+      "thunder"
+     ]
+    }
+   },
+   "required": [
+    "weather"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_break_block",
+  "description": "Break a block (drops items). [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "x": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "y": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "z": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_replace_blocks",
+  "description": "Replace only blocks matching `replace` inside a box. Same size limits as fill_region. [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "y": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "z": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "z"
+     ]
+    },
+    "to": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "y": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "z": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "z"
+     ]
+    },
+    "replace": {
+     "type": "string"
+    },
+    "block": {
+     "type": "string"
+    },
+    "confirm": {
+     "description": "Must be true for destructive operations",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "from",
+    "to",
+    "replace",
+    "block"
+   ]
+  }
+ },
+ {
+  "name": "minecraft_give_item",
+  "description": "Give items to the local player. [modify, server]",
+  "access": "modify",
+  "authority": "server",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "item": {
+     "type": "string"
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 64
+    }
+   },
+   "required": [
+    "item"
+   ]
+  }
+ },
+ {
+  "name": "bbs_status",
+  "description": "BBS CML availability, version, and whether the dashboard/film panel is open. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "bbs_list_models",
+  "description": "Model keys known to the BBS model manager (models/<id>). [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "bbs_get_model_info",
+  "description": "Bones count, head bone, animation names and anchor of a BBS model. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "model"
+   ]
+  }
+ },
+ {
+  "name": "bbs_get_model_bones",
+  "description": "Bone hierarchy (key, parent, children) of a BBS model. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "model"
+   ]
+  }
+ },
+ {
+  "name": "bbs_list_projects",
+  "description": "BBS projects are called films. Lists film ids. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "bbs_get_project",
+  "description": "Summary of a film: replays (actors), camera clips, length. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    }
+   },
+   "required": [
+    "film"
+   ]
+  }
+ },
+ {
+  "name": "bbs_save_project",
+  "description": "Persist a film through the BBS film manager. [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    }
+   },
+   "required": [
+    "film"
+   ]
+  }
+ },
+ {
+  "name": "bbs_list_replays",
+  "description": "Replays (BBS actors) of a film with form type, label and uuid. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    }
+   },
+   "required": [
+    "film"
+   ]
+  }
+ },
+ {
+  "name": "bbs_get_keyframes",
+  "description": "Keyframes of one channel of a replay (e.g. x, y, z, yaw). [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "channel": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "film",
+    "replay",
+    "channel"
+   ]
+  }
+ },
+ {
+  "name": "bbs_add_keyframe",
+  "description": "Insert a keyframe into a replay channel. [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "channel": {
+     "type": "string"
+    },
+    "tick": {
+     "type": "number",
+     "minimum": 0
+    },
+    "value": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "film",
+    "replay",
+    "channel",
+    "tick",
+    "value"
+   ]
+  }
+ },
+ {
+  "name": "bbs_delete_keyframe",
+  "description": "Delete a keyframe by index. [destructive, bbs]",
+  "access": "destructive",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "channel": {
+     "type": "string"
+    },
+    "index": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "confirm": {
+     "description": "Must be true for destructive operations",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "film",
+    "replay",
+    "channel",
+    "index"
+   ]
+  }
+ },
+ {
+  "name": "bbs_get_bone_transform",
+  "description": "Pose transform of a bone in a replay's model form. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "bone": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "film",
+    "replay",
+    "bone"
+   ]
+  }
+ },
+ {
+  "name": "bbs_set_bone_transform",
+  "description": "Set translate/rotate/scale of a bone in a replay's model form pose. [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "bone": {
+     "type": "string"
+    },
+    "translate": {
+     "type": "array",
+     "items": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "number"
+      }
+     ],
+     "additionalItems": false,
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "rotate": {
+     "type": "array",
+     "items": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "number"
+      }
+     ],
+     "additionalItems": false,
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "scale": {
+     "type": "array",
+     "items": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "number"
+      }
+     ],
+     "additionalItems": false,
+     "minItems": 3,
+     "maxItems": 3
+    }
+   },
+   "required": [
+    "film",
+    "replay",
+    "bone"
+   ]
+  }
+ },
+ {
+  "name": "bbs_get_camera",
+  "description": "Camera clips of a film. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    }
+   },
+   "required": [
+    "film"
+   ]
+  }
+ },
+ {
+  "name": "bbs_create_project",
+  "description": "Create an empty film (BBS project) and save it. [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    }
+   },
+   "required": [
+    "film"
+   ]
+  }
+ },
+ {
+  "name": "bbs_set_interpolation",
+  "description": "Set the interpolation of one keyframe (e.g. linear, constant, sine_inout, quad_out). [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "channel": {
+     "type": "string"
+    },
+    "index": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "interpolation": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "film",
+    "replay",
+    "channel",
+    "index",
+    "interpolation"
+   ]
+  }
+ },
+ {
+  "name": "bbs_list_animations",
+  "description": "Animation names that ship with a BBS model. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "model"
+   ]
+  }
+ },
+ {
+  "name": "bbs_create_camera_clip",
+  "description": "Add a fixed (idle) camera clip to a film timeline. [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "tick": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "duration": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "z": {
+     "type": "number"
+    },
+    "yaw": {
+     "type": "number"
+    },
+    "pitch": {
+     "type": "number"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "film",
+    "tick",
+    "duration",
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ },
+ {
+  "name": "bbs_delete_clip",
+  "description": "Delete a camera clip by index (see bbs_get_camera). [destructive, bbs]",
+  "access": "destructive",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "index": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "confirm": {
+     "description": "Must be true for destructive operations",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "film",
+    "index"
+   ]
+  }
+ },
+ {
+  "name": "bbs_set_clip_duration",
+  "description": "Change a camera clip's duration in ticks. [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "index": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "duration": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "film",
+    "index",
+    "duration"
+   ]
+  }
+ },
+ {
+  "name": "scene_get_overview",
+  "description": "Combined snapshot: player, nearby entities, open film, replays and their entity links. [read, scene]",
+  "access": "read",
+  "authority": "scene",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "scene_list_actors",
+  "description": "BBS replays with their world position (if live) and linked Minecraft entity uuid. [read, scene]",
+  "access": "read",
+  "authority": "scene",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    }
+   }
+  }
+ },
+ {
+  "name": "scene_get_actor_entity_relationship",
+  "description": "Resolve whether a replay has a live ActorEntity; reports 'none' explicitly when unlinked. [read, scene]",
+  "access": "read",
+  "authority": "scene",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    }
+   },
+   "required": [
+    "film",
+    "replay"
+   ]
+  }
+ },
+ {
+  "name": "scene_create_actor",
+  "description": "Create a BBS actor (replay) using a BBS model at a world position and save the film. [modify, scene]",
+  "access": "modify",
+  "authority": "scene",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "model": {
+     "type": "string"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "z": {
+     "type": "number"
+    },
+    "yaw": {
+     "type": "number"
+    },
+    "label": {
+     "type": "string",
+     "maxLength": 64
+    }
+   },
+   "required": [
+    "film",
+    "model",
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ },
+ {
+  "name": "scene_remove_actor",
+  "description": "Remove a BBS actor (replay) from a film. [destructive, scene]",
+  "access": "destructive",
+  "authority": "scene",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "confirm": {
+     "description": "Must be true for destructive operations",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "film",
+    "replay"
+   ]
+  }
+ },
+ {
+  "name": "scene_set_actor_position",
+  "description": "Set an actor's position at a tick (inserts x/y/z keyframes) and save. [modify, scene]",
+  "access": "modify",
+  "authority": "scene",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "tick": {
+     "type": "number",
+     "minimum": 0
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "z": {
+     "type": "number"
+    },
+    "yaw": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "film",
+    "replay",
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ },
+ {
+  "name": "scene_set_camera_target",
+  "description": "Add a camera clip placed at a distance from a target point, looking at it. [modify, scene]",
+  "access": "modify",
+  "authority": "scene",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "tick": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "duration": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "targetX": {
+     "type": "number"
+    },
+    "targetY": {
+     "type": "number"
+    },
+    "targetZ": {
+     "type": "number"
+    },
+    "distance": {
+     "type": "number",
+     "minimum": 0.5,
+     "maximum": 64
+    },
+    "azimuth": {
+     "description": "Degrees around the target; 0 = camera south (+Z) of target",
+     "type": "number"
+    },
+    "elevation": {
+     "description": "Degrees above the target; default 10",
+     "type": "number"
+    }
+   },
+   "required": [
+    "film",
+    "tick",
+    "duration",
+    "targetX",
+    "targetY",
+    "targetZ",
+    "distance"
+   ]
+  }
+ }
+]

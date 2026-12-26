@@ -1,0 +1,366 @@
+[
+  {
+    "name": "minecraft_status",
+    "access": "read",
+    "authority": "client",
+    "description": "Connection status of the bridge: Minecraft version, loader, world loaded, BBS present.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_runtime_info",
+    "access": "read",
+    "authority": "client",
+    "description": "Minecraft/Fabric/Java versions and loaded mod ids.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_current_screen",
+    "access": "read",
+    "authority": "client",
+    "description": "Class name of the screen currently open, or null.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_connection_status",
+    "access": "read",
+    "authority": "client",
+    "description": "Singleplayer vs multiplayer, integrated server availability and permission level.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_world_info",
+    "access": "read",
+    "authority": "client",
+    "description": "Dimension, time, weather, difficulty, spawn and game mode of the current world.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_block",
+    "access": "read",
+    "authority": "client",
+    "description": "Block id and state at a position (chunk must be loaded).",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_scan_blocks",
+    "access": "read",
+    "authority": "client",
+    "description": "Bounded scan of a box; returns palette and non-air blocks. Max 32768 blocks per call.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_loaded_chunks",
+    "access": "read",
+    "authority": "client",
+    "description": "Loaded chunk coordinates around the player within a radius.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_set_block",
+    "access": "modify",
+    "authority": "server",
+    "description": "Set one block (id plus optional state properties).",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_fill_region",
+    "access": "modify",
+    "authority": "server",
+    "description": "Fill a box with a block. Volumes over 4096 blocks need confirm=true; hard cap 100000. Loaded chunks only.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_list_entities",
+    "access": "read",
+    "authority": "client",
+    "description": "List loaded entities near the player.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_entity_info",
+    "access": "read",
+    "authority": "client",
+    "description": "Details of one entity by uuid.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_spawn_entity",
+    "access": "modify",
+    "authority": "server",
+    "description": "Spawn an entity type at a position.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_remove_entity",
+    "access": "destructive",
+    "authority": "server",
+    "description": "Remove an entity by uuid (not players).",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_player_info",
+    "access": "read",
+    "authority": "client",
+    "description": "Name, uuid, position, rotation, health, food, xp, game mode.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_player_inventory",
+    "access": "read",
+    "authority": "client",
+    "description": "Inventory, hotbar selection, armor and offhand.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_set_player_position",
+    "access": "modify",
+    "authority": "server",
+    "description": "Teleport the local player.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_send_chat",
+    "access": "modify",
+    "authority": "client",
+    "description": "Send a chat message as the local player.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_execute_command",
+    "access": "modify",
+    "authority": "client",
+    "description": "Run a Minecraft command (no leading slash) through the normal command system and permissions.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_get_chat_history",
+    "access": "read",
+    "authority": "client",
+    "description": "Recent chat lines.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_set_time",
+    "access": "modify",
+    "authority": "server",
+    "description": "Set world time of day in ticks (0 = sunrise, 6000 = noon, 13000 = night).",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_set_weather",
+    "access": "modify",
+    "authority": "server",
+    "description": "Set weather.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_break_block",
+    "access": "modify",
+    "authority": "server",
+    "description": "Break a block (drops items).",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_replace_blocks",
+    "access": "modify",
+    "authority": "server",
+    "description": "Replace only blocks matching `replace` inside a box. Same size limits as fill_region.",
+    "implemented": true
+  },
+  {
+    "name": "minecraft_give_item",
+    "access": "modify",
+    "authority": "server",
+    "description": "Give items to the local player.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_status",
+    "access": "read",
+    "authority": "bbs",
+    "description": "BBS CML availability, version, and whether the dashboard/film panel is open.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_list_models",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Model keys known to the BBS model manager (models/<id>).",
+    "implemented": true
+  },
+  {
+    "name": "bbs_get_model_info",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Bones count, head bone, animation names and anchor of a BBS model.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_get_model_bones",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Bone hierarchy (key, parent, children) of a BBS model.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_list_projects",
+    "access": "read",
+    "authority": "bbs",
+    "description": "BBS projects are called films. Lists film ids.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_get_project",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Summary of a film: replays (actors), camera clips, length.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_save_project",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Persist a film through the BBS film manager.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_list_replays",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Replays (BBS actors) of a film with form type, label and uuid.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_get_keyframes",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Keyframes of one channel of a replay (e.g. x, y, z, yaw).",
+    "implemented": true
+  },
+  {
+    "name": "bbs_add_keyframe",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Insert a keyframe into a replay channel.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_delete_keyframe",
+    "access": "destructive",
+    "authority": "bbs",
+    "description": "Delete a keyframe by index.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_get_bone_transform",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Pose transform of a bone in a replay's model form.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_set_bone_transform",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Set translate/rotate/scale of a bone in a replay's model form pose.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_get_camera",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Camera clips of a film.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_create_project",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Create an empty film (BBS project) and save it.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_set_interpolation",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Set the interpolation of one keyframe (e.g. linear, constant, sine_inout, quad_out).",
+    "implemented": true
+  },
+  {
+    "name": "bbs_list_animations",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Animation names that ship with a BBS model.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_create_camera_clip",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Add a fixed (idle) camera clip to a film timeline.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_delete_clip",
+    "access": "destructive",
+    "authority": "bbs",
+    "description": "Delete a camera clip by index (see bbs_get_camera).",
+    "implemented": true
+  },
+  {
+    "name": "bbs_set_clip_duration",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Change a camera clip's duration in ticks.",
+    "implemented": true
+  },
+  {
+    "name": "scene_get_overview",
+    "access": "read",
+    "authority": "scene",
+    "description": "Combined snapshot: player, nearby entities, open film, replays and their entity links.",
+    "implemented": true
+  },
+  {
+    "name": "scene_list_actors",
+    "access": "read",
+    "authority": "scene",
+    "description": "BBS replays with their world position (if live) and linked Minecraft entity uuid.",
+    "implemented": true
+  },
+  {
+    "name": "scene_get_actor_entity_relationship",
+    "access": "read",
+    "authority": "scene",
+    "description": "Resolve whether a replay has a live ActorEntity; reports 'none' explicitly when unlinked.",
+    "implemented": true
+  },
+  {
+    "name": "scene_create_actor",
+    "access": "modify",
+    "authority": "scene",
+    "description": "Create a BBS actor (replay) using a BBS model at a world position and save the film.",
+    "implemented": true
+  },
+  {
+    "name": "scene_remove_actor",
+    "access": "destructive",
+    "authority": "scene",
+    "description": "Remove a BBS actor (replay) from a film.",
+    "implemented": true
+  },
+  {
+    "name": "scene_set_actor_position",
+    "access": "modify",
+    "authority": "scene",
+    "description": "Set an actor's position at a tick (inserts x/y/z keyframes) and save.",
+    "implemented": true
+  },
+  {
+    "name": "scene_set_camera_target",
+    "access": "modify",
+    "authority": "scene",
+    "description": "Add a camera clip placed at a distance from a target point, looking at it.",
+    "implemented": true
+  }
+]
