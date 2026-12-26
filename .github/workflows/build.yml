@@ -1,0 +1,63 @@
+name: build
+on:
+  push: { branches: [main], tags: ["v*"] }
+  pull_request:
+
+permissions:
+  contents: write   # needed only for the release step on tags
+
+jobs:
+  mcp-server:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mcp-server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mcp-server/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Tool schemas used by the addon are up to date
+        run: |
+          node scripts-export-tools.mjs
+          git diff --exit-code -- ../addon/src/main/resources/bbs_mcp_tools.json ../docs/tools.json
+      - uses: actions/upload-artifact@v4
+        with: { name: mcp-server-dist, path: "mcp-server/dist\nmcp-server/package.json\nmcp-server/package-lock.json" }
+
+  addon:
+    # Skipped until addon/ exists in the repository.
+    if: ${{ hashFiles('addon/build.gradle') != '' }}
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: addon } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build BBS CML (branch 1.20.1) as a compile-only dependency
+        working-directory: .
+        run: |
+          git clone --depth 1 --branch 1.20.1 https://github.com/ElGatoPro300/BBS-CML-LEGACY.git bbs-src
+          (cd bbs-src && chmod +x gradlew && ./gradlew jar --no-daemon)
+          mkdir -p addon/libs
+          cp "$(ls bbs-src/build/libs/*.jar | grep -v -- '-sources' | head -n1)" addon/libs/bbs-cml.jar
+      - run: ./gradlew build --no-daemon
+      - name: Validate JAR
+        run: |
+          JAR=$(ls build/libs/bbs-minecraft-mcp-bridge-1.20.1.jar)
+          unzip -p "$JAR" fabric.mod.json | python3 -c "import json,sys; m=json.load(sys.stdin); assert m['id']=='bbs_mcp_bridge'; assert 'mchorse' not in ' '.join(__import__('zipfile').ZipFile('$JAR').namelist()), 'BBS classes must not be bundled'"
+      - name: SHA256
+        run: cd build/libs && sha256sum bbs-minecraft-mcp-bridge-1.20.1.jar | tee bbs-minecraft-mcp-bridge-1.20.1.jar.sha256
+      - uses: actions/upload-artifact@v4
+        with: { name: addon-jar, path: "addon/build/libs/bbs-minecraft-mcp-bridge-1.20.1.jar*" }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mcp-server, addon]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+      - uses: softprops/action-gh-release@v2
+        with: { files: "**/*" }
+        
