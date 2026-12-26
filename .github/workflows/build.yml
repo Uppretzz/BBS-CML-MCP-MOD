@@ -26,8 +26,6 @@ jobs:
         with: { name: mcp-server-dist, path: "mcp-server/dist\nmcp-server/package.json\nmcp-server/package-lock.json" }
 
   addon:
-    # Skipped until addon/ exists in the repository.
-    if: ${{ hashFiles('addon/build.gradle') != '' }}
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: addon } }
     steps:
@@ -39,10 +37,10 @@ jobs:
         working-directory: .
         run: |
           git clone --depth 1 --branch 1.20.1 https://github.com/ElGatoPro300/BBS-CML-LEGACY.git bbs-src
-          (cd bbs-src && chmod +x gradlew && ./gradlew jar --no-daemon)
+          (cd bbs-src && chmod +x gradlew && ./gradlew build -x test --no-daemon)
           mkdir -p addon/libs
           cp "$(ls bbs-src/build/libs/*.jar | grep -v -- '-sources' | head -n1)" addon/libs/bbs-cml.jar
-      - run: ./gradlew build --no-daemon
+      - run: chmod +x gradlew && ./gradlew build --no-daemon
       - name: Validate JAR
         run: |
           JAR=$(ls build/libs/bbs-minecraft-mcp-bridge-1.20.1.jar)
@@ -60,4 +58,3 @@ jobs:
       - uses: actions/download-artifact@v4
       - uses: softprops/action-gh-release@v2
         with: { files: "**/*" }
-        
