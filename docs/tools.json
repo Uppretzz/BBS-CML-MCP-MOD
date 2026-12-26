@@ -362,5 +362,61 @@
     "authority": "scene",
     "description": "Add a camera clip placed at a distance from a target point, looking at it.",
     "implemented": true
+  },
+  {
+    "name": "bbs_get_api_capabilities",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Discover registered BBS clip types, form types, models, settings modules, and supported control surfaces.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_get_editor_context",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Inspect the current BBS dashboard and active film editor context.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_list_settings_modules",
+    "access": "read",
+    "authority": "bbs",
+    "description": "List BBS settings modules and their categories.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_list_clip_types",
+    "access": "read",
+    "authority": "bbs",
+    "description": "List clip types registered at runtime by BBS and compatible addons.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_inspect_value_tree",
+    "access": "read",
+    "authority": "bbs",
+    "description": "Inspect the native BBS value tree for a film, replay, or settings category. Paths use dot notation; output is bounded.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_set_value",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Change a typed leaf value in a BBS film, replay, or settings category, then save through BBS. Structural groups and lists require dedicated actions.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_create_clip",
+    "access": "modify",
+    "authority": "bbs",
+    "description": "Create any clip type registered in the selected BBS camera, screen-effects, or replay-action factory.",
+    "implemented": true
+  },
+  {
+    "name": "bbs_remove_clip",
+    "access": "destructive",
+    "authority": "bbs",
+    "description": "Remove a camera, screen-effects, or replay-action clip by index. Requires confirm=true.",
+    "implemented": true
   }
 ]
