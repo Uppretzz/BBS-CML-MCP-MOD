@@ -76,6 +76,34 @@ jobs:
           java -version
           echo "JAVA_HOME=$JAVA_HOME"
 
+      - name: Patch WATERMeDIA Binaries repository for upstream BBS
+        working-directory: bbs-src
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          build_file = Path("build.gradle")
+          source = build_file.read_text(encoding="utf-8")
+
+          old_dependency = 'modImplementation "maven.modrinth:watermedia-binaries:3.0.0.6"'
+          new_dependency = 'modImplementation "curse.maven:watermedia-binaries-1029438:8519058"'
+          if source.count(old_dependency) != 1:
+              raise SystemExit("Expected exactly one WATERMeDIA Binaries dependency in pinned BBS build.gradle")
+
+          repository_marker = 'repositories {\n\t// Add repositories to retrieve artifacts from in here.'
+          if source.count(repository_marker) != 1:
+              raise SystemExit("Could not safely locate the pinned BBS dependency repositories block")
+
+          source = source.replace(
+              repository_marker,
+              'repositories {\n\tmaven { name = "CurseMaven"; url = "https://www.cursemaven.com" }\n\n\t// Add repositories to retrieve artifacts from in here.',
+              1,
+          )
+          source = source.replace(old_dependency, new_dependency, 1)
+          build_file.write_text(source, encoding="utf-8")
+          print("WATERMeDIA Binaries 3.0.0.6 now resolves from CurseMaven (CurseForge file 8519058).")
+          PY
+
       - name: Build BBS CML (compile-only dependency)
         working-directory: bbs-src
         run: |
