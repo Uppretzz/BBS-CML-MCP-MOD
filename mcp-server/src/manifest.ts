@@ -126,6 +126,25 @@ export const TOOLS: ToolDef[] = [
     { film, tick: z.number().int().min(0), duration: z.number().int().min(1), targetX: z.number(), targetY: z.number(), targetZ: z.number(),
       distance: z.number().min(0.5).max(64), azimuth: z.number().optional().describe("Degrees around the target; 0 = camera south (+Z) of target"),
       elevation: z.number().optional().describe("Degrees above the target; default 10") }),
+
+  // ---- Universal BBS control (typed native value tree + dynamic clip factories)
+  t("bbs_get_api_capabilities", "read", "bbs", "Discover registered BBS clip types, form types, models, settings modules, and supported control surfaces."),
+  t("bbs_get_editor_context", "read", "bbs", "Inspect the current BBS dashboard and active film editor context."),
+  t("bbs_list_settings_modules", "read", "bbs", "List BBS settings modules and their categories."),
+  t("bbs_list_clip_types", "read", "bbs", "List clip types registered at runtime by BBS and compatible addons.",
+    { track: z.enum(["all", "camera", "screen", "action"]).optional() }),
+  t("bbs_inspect_value_tree", "read", "bbs", "Inspect the native BBS value tree for a film, replay, or settings category. Paths use dot notation; output is bounded.",
+    { scope: z.enum(["film", "replay", "settings"]), film: film.optional(), replay: replay.optional(), module: z.string().optional(), category: z.string().optional(),
+      path: z.string().optional(), maxDepth: z.number().int().min(1).max(10).optional(), maxNodes: z.number().int().min(10).max(2000).optional() }),
+  t("bbs_set_value", "modify", "bbs", "Change a typed leaf value in a BBS film, replay, or settings category, then save through BBS. Structural groups and lists require dedicated actions.",
+    { scope: z.enum(["film", "replay", "settings"]), film: film.optional(), replay: replay.optional(), module: z.string().optional(), category: z.string().optional(),
+      path: z.string(), value: z.union([z.string(), z.number(), z.boolean(), z.record(z.string(), z.any()), z.array(z.any())]) }),
+  t("bbs_create_clip", "modify", "bbs", "Create any clip type registered in the selected BBS camera, screen-effects, or replay-action factory.",
+    { film, track: z.enum(["camera", "screen", "action"]), replay: replay.optional(), type: z.string(), tick: z.number().int().min(0),
+      duration: z.number().int().min(1).max(1000000), layer: z.number().int().min(0).max(1000000).optional(),
+      properties: z.record(z.string(), z.any()).optional() }),
+  t("bbs_remove_clip", "destructive", "bbs", "Remove a camera, screen-effects, or replay-action clip by index. Requires confirm=true.",
+    { film, track: z.enum(["camera", "screen", "action"]), replay: replay.optional(), index: z.number().int().min(0), confirm }),
 ];
 
 /**
@@ -145,6 +164,8 @@ export const IMPLEMENTED = new Set<string>([
   "bbs_create_camera_clip", "bbs_delete_clip", "bbs_set_clip_duration",
   "scene_get_overview", "scene_list_actors", "scene_get_actor_entity_relationship",
   "scene_create_actor", "scene_remove_actor", "scene_set_actor_position", "scene_set_camera_target",
+  "bbs_get_api_capabilities", "bbs_get_editor_context", "bbs_list_settings_modules", "bbs_list_clip_types",
+  "bbs_inspect_value_tree", "bbs_set_value", "bbs_create_clip", "bbs_remove_clip",
 ]);
 
 export const byName = new Map(TOOLS.map((d) => [d.name, d]));

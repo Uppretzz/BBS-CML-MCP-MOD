@@ -1473,5 +1473,285 @@
     "distance"
    ]
   }
+ },
+ {
+  "name": "bbs_get_api_capabilities",
+  "description": "Discover registered BBS clip types, form types, models, settings modules, and supported control surfaces. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "bbs_get_editor_context",
+  "description": "Inspect the current BBS dashboard and active film editor context. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "bbs_list_settings_modules",
+  "description": "List BBS settings modules and their categories. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "bbs_list_clip_types",
+  "description": "List clip types registered at runtime by BBS and compatible addons. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "track": {
+     "type": "string",
+     "enum": [
+      "all",
+      "camera",
+      "screen",
+      "action"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "bbs_inspect_value_tree",
+  "description": "Inspect the native BBS value tree for a film, replay, or settings category. Paths use dot notation; output is bounded. [read, bbs]",
+  "access": "read",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "scope": {
+     "type": "string",
+     "enum": [
+      "film",
+      "replay",
+      "settings"
+     ]
+    },
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "module": {
+     "type": "string"
+    },
+    "category": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    },
+    "maxDepth": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10
+    },
+    "maxNodes": {
+     "type": "integer",
+     "minimum": 10,
+     "maximum": 2000
+    }
+   },
+   "required": [
+    "scope"
+   ]
+  }
+ },
+ {
+  "name": "bbs_set_value",
+  "description": "Change a typed leaf value in a BBS film, replay, or settings category, then save through BBS. Structural groups and lists require dedicated actions. [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "scope": {
+     "type": "string",
+     "enum": [
+      "film",
+      "replay",
+      "settings"
+     ]
+    },
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "module": {
+     "type": "string"
+    },
+    "category": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "propertyNames": {
+        "type": "string"
+       },
+       "additionalProperties": {}
+      },
+      {
+       "type": "array",
+       "items": {}
+      }
+     ]
+    }
+   },
+   "required": [
+    "scope",
+    "path",
+    "value"
+   ]
+  }
+ },
+ {
+  "name": "bbs_create_clip",
+  "description": "Create any clip type registered in the selected BBS camera, screen-effects, or replay-action factory. [modify, bbs]",
+  "access": "modify",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "track": {
+     "type": "string",
+     "enum": [
+      "camera",
+      "screen",
+      "action"
+     ]
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "type": {
+     "type": "string"
+    },
+    "tick": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "duration": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000000
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "properties": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {}
+    }
+   },
+   "required": [
+    "film",
+    "track",
+    "type",
+    "tick",
+    "duration"
+   ]
+  }
+ },
+ {
+  "name": "bbs_remove_clip",
+  "description": "Remove a camera, screen-effects, or replay-action clip by index. Requires confirm=true. [destructive, bbs]",
+  "access": "destructive",
+  "authority": "bbs",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "film": {
+     "type": "string",
+     "minLength": 1,
+     "description": "BBS film (project) id"
+    },
+    "track": {
+     "type": "string",
+     "enum": [
+      "camera",
+      "screen",
+      "action"
+     ]
+    },
+    "replay": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Replay (actor) uuid inside the film"
+    },
+    "index": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "confirm": {
+     "description": "Must be true for destructive operations",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "film",
+    "track",
+    "index"
+   ]
+  }
  }
 ]

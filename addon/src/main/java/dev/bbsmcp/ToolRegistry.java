@@ -16,13 +16,19 @@ public final class ToolRegistry {
         MinecraftWriteTools.register(this);
         // BBS classes are only touched when BBS is installed, so a missing BBS cannot crash the game.
         if (FabricLoader.getInstance().isModLoaded("bbs")) {
-            try {
-                dev.bbsmcp.bbs.BbsTools.register(this);
-                dev.bbsmcp.bbs.BbsWriteTools.register(this);
-                dev.bbsmcp.bbs.SceneTools.register(this);
-            } catch (Throwable t) {
-                BridgeMod.LOG.error("BBS detected but its API did not match; BBS tools disabled", t);
-            }
+            registerBbsModule("read tools", () -> dev.bbsmcp.bbs.BbsTools.register(this));
+            registerBbsModule("write tools", () -> dev.bbsmcp.bbs.BbsWriteTools.register(this));
+            registerBbsModule("scene tools", () -> dev.bbsmcp.bbs.SceneTools.register(this));
+            registerBbsModule("universal tools", () -> dev.bbsmcp.bbs.BbsUniversalTools.register(this));
+        }
+    }
+
+    private void registerBbsModule(String module, Runnable registration) {
+        try {
+            registration.run();
+        } catch (Throwable t) {
+            // Isolate optional BBS modules: an API mismatch in one module must not disable the others.
+            BridgeMod.LOG.error("BBS {} could not be registered; other bridge tools remain available", module, t);
         }
     }
 
