@@ -36,7 +36,7 @@ Inspect the active film's value tree:
 Inspect a replay's values:
 
 ```json
-{"name":"bbs_inspect_value_tree","arguments":{"scope":"replay","film":"Christmas","replay":"REPLAY-UUID"}}
+{"name":"bbs_inspect_value_tree","arguments":{"scope":"replay","film":"Christmas","replay":"REPLAY-UID"}}
 ```
 
 Change a clip property after inspecting the tree (example path only; use the actual path returned by the inspector):
@@ -51,7 +51,7 @@ Create a clip using a type returned by `bbs_list_clip_types`:
 {"name":"bbs_create_clip","arguments":{"film":"Christmas","track":"camera","type":"bbs:dolly","tick":0,"duration":100,"properties":{}}}
 ```
 
-For an action clip, set `track` to `action` and provide the replay UUID. Screen-effects clips use the registered `screen` factory and are written into BBS's unified camera timeline, matching the 1.20.1 data migration behavior.
+For a replay action clip, set `track` to `action` and provide the replay UID. For a POV clip, set `track` to `pov`, provide the replay UID, and use a type returned by `bbs_list_clip_types`. The older `screen` value is accepted as an alias for `pov`.
 
 Inspect and edit a settings category:
 

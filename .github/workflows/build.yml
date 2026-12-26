@@ -14,10 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # BBS CML dipakai sebagai dependensi compile-only. Dipin ke commit branch 1.20.1 yang API-nya
-  # sudah diverifikasi terhadap kode addon. Ganti nilainya untuk menguji versi BBS yang lebih baru.
-  BBS_REPO: ElGatoPro300/BBS-CML-LEGACY
-  BBS_REF: 365fc09c24ca649c62738b8b67be281b0e5894fd
+  # BBS CML 3.0 untuk Minecraft 1.20.1. Dipin ke commit branch 1.20.1.
+  BBS_REPO: ElGatoPro300/BBS-CML-3.0
+  BBS_REF: ba3eb484c3e2842b2bdf61273305481661449de2
 
 jobs:
   mcp-server:
@@ -63,8 +62,8 @@ jobs:
           ref: ${{ env.BBS_REF }}
           path: bbs-src
 
-      # Fabric Loom 1.17 (dipakai BBS dan addon ini) dan Gradle 9.x membutuhkan JDK 21 untuk MENJALANKAN build.
-      # Kode tetap dikompilasi ke target Java 17 (options.release = 17 di addon/build.gradle) agar jalan di Minecraft 1.20.1.
+      # BBS CML 3.0 memakai Loom 1.19; JDK 21 menjalankan Gradle/Loom.
+      # Addon tetap menargetkan Java 17 agar kompatibel dengan Minecraft 1.20.1.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -75,34 +74,6 @@ jobs:
         run: |
           java -version
           echo "JAVA_HOME=$JAVA_HOME"
-
-      - name: Patch WATERMeDIA Binaries repository for upstream BBS
-        working-directory: bbs-src
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          build_file = Path("build.gradle")
-          source = build_file.read_text(encoding="utf-8")
-
-          old_dependency = 'modImplementation "maven.modrinth:watermedia-binaries:3.0.0.6"'
-          new_dependency = 'modImplementation "curse.maven:watermedia-binaries-1029438:8519058"'
-          if source.count(old_dependency) != 1:
-              raise SystemExit("Expected exactly one WATERMeDIA Binaries dependency in pinned BBS build.gradle")
-
-          repository_marker = 'repositories {\n\t// Add repositories to retrieve artifacts from in here.'
-          if source.count(repository_marker) != 1:
-              raise SystemExit("Could not safely locate the pinned BBS dependency repositories block")
-
-          source = source.replace(
-              repository_marker,
-              'repositories {\n\tmaven { name = "CurseMaven"; url = "https://www.cursemaven.com" }\n\n\t// Add repositories to retrieve artifacts from in here.',
-              1,
-          )
-          source = source.replace(old_dependency, new_dependency, 1)
-          build_file.write_text(source, encoding="utf-8")
-          print("WATERMeDIA Binaries 3.0.0.6 now resolves from CurseMaven (CurseForge file 8519058).")
-          PY
 
       - name: Build BBS CML (compile-only dependency)
         working-directory: bbs-src

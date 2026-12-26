@@ -2,60 +2,40 @@ package dev.bbsmcp.bbs;
 
 import dev.bbsmcp.ToolException;
 import dev.bbsmcp.ToolRegistry;
-import dev.bbsmcp.tools.ServerOps;
 import mchorse.bbs_mod.BBSMod;
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.camera.data.Angle;
-import mchorse.bbs_mod.entity.ActorEntity;
 import mchorse.bbs_mod.film.Film;
 import mchorse.bbs_mod.film.replays.Replay;
 import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.forms.forms.ModelForm;
 import mchorse.bbs_mod.utils.keyframes.KeyframeChannel;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.server.world.ServerWorld;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Tools that combine Minecraft and BBS. A BBS replay is NOT automatically a Minecraft entity: a live
  * ActorEntity exists only while BBS plays that replay on the integrated server. The link is found via
- * ActorEntity.getReplay().uuid (set by ActionPlayer on the server) and reported honestly when absent.
+ * BBS 3.0 does not expose a public replay-to-ActorEntity mapping, so live links are reported as unknown.
  */
 public final class SceneTools {
     private SceneTools() {}
 
     private static Double firstValue(KeyframeChannel<Double> ch) { return ch.isEmpty() ? null : ch.interpolate(0F); }
 
-    /** replay uuid -> live actor info, read on the server thread. */
-    private static CompletableFuture<Object> liveActors(MinecraftClient mc) throws ToolException {
-        return ServerOps.read(mc, (server, sp, w) -> {
-            Map<String, Map<String, Object>> out = new LinkedHashMap<>();
-            for (ServerWorld sw : server.getWorlds()) {
-                for (ActorEntity e : sw.getEntitiesByType(BBSMod.ACTOR_ENTITY, x -> true)) {
-                    Replay rp = e.getReplay();
-                    if (rp == null) continue;
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("entityUuid", e.getUuidAsString());
-                    m.put("dimension", sw.getRegistryKey().getValue().toString());
-                    m.put("position", Map.of("x", e.getX(), "y", e.getY(), "z", e.getZ()));
-                    out.put(rp.uuid.get(), m);
-                }
-            }
-            return out;
-        });
-    }
-
-    @SuppressWarnings("unchecked")
+    /**
+     * BBS 3.0 keeps replay-to-entity ownership inside ActionPlayer and no longer exposes
+     * ActorEntity.getReplay(). The public API cannot verify a live replay/entity link,
+     * so this tool reports "unknown" rather than guessing by model or position.
+     */
     private static Map<String, Map<String, Object>> tryLive(MinecraftClient mc) {
-        try { return (Map<String, Map<String, Object>>) liveActors(mc).get(5, java.util.concurrent.TimeUnit.SECONDS); }
-        catch (Exception e) { return null; }   // multiplayer or server busy: relationship unknown
+        return null;
     }
 
     private static String defaultFilm(com.google.gson.JsonObject a) throws ToolException {
         if (a.has("film")) return a.get("film").getAsString();
-        var d = BBSModClient.peekDashboard();
+        var d = BBSModClient.getDashboardIfCreated();
         var p = d == null ? null : d.getPanel(mchorse.bbs_mod.ui.film.UIFilmPanel.class);
         if (p != null && p.getData() != null) return p.getData().getId();
         throw new ToolException("no_film", "No film given and none is open in the BBS editor. Use bbs_list_projects.");
@@ -63,14 +43,14 @@ public final class SceneTools {
 
     private static Map<String, Object> describe(Replay rp, Map<String, Map<String, Object>> live) {
         Map<String, Object> e = new LinkedHashMap<>();
-        e.put("uuid", rp.uuid.get());
+        e.put("uid", rp.uid.get());
         e.put("label", rp.getName());
         Form f = rp.form.get();
         e.put("formId", f == null ? null : f.getFormId());
         if (f instanceof ModelForm mf) e.put("model", mf.model.get());
         e.put("startPosition", Map.of("x", String.valueOf(firstValue(rp.keyframes.x)), "y", String.valueOf(firstValue(rp.keyframes.y)), "z", String.valueOf(firstValue(rp.keyframes.z))));
-        if (live == null) { e.put("link", "unknown (not singleplayer)"); }
-        else if (live.containsKey(rp.uuid.get())) { e.put("link", "live"); e.put("entity", live.get(rp.uuid.get())); }
+        if (live == null) { e.put("link", "unknown (BBS 3.0 public API has no replay/entity mapping)"); }
+        else if (live.containsKey(rp.uid.get())) { e.put("link", "live"); e.put("entity", live.get(rp.uid.get())); }
         else e.put("link", "none");
         return e;
     }
@@ -80,23 +60,27 @@ public final class SceneTools {
             Map<String, Object> m = new LinkedHashMap<>();
             if (mc.player != null) m.put("player", Map.of("x", mc.player.getX(), "y", mc.player.getY(), "z", mc.player.getZ(),
                 "dimension", mc.player.getWorld().getRegistryKey().getValue().toString()));
-            var d = BBSModClient.peekDashboard();
+            var d = BBSModClient.getDashboardIfCreated();
             var p = d == null ? null : d.getPanel(mchorse.bbs_mod.ui.film.UIFilmPanel.class);
             String open = p != null && p.getData() != null ? p.getData().getId() : null;
             m.put("filmOpenInEditor", open);
             try { m.put("films", new ArrayList<>(BBSMod.getFilms().getKeys())); } catch (Throwable t) { m.put("films", null); }
             Map<String, Map<String, Object>> live = tryLive(mc);
-            m.put("liveActorEntities", live == null ? "unknown (not singleplayer)" : live.size());
+            m.put("liveActorEntities", live == null ? "unknown (BBS 3.0 public API has no replay/entity mapping)" : live.size());
             if (open != null) {
+                BbsFilms.Ref ref = BbsFilms.open(open);
+                BbsFilms.ensureReplayUids(ref);
                 List<Map<String, Object>> reps = new ArrayList<>();
-                for (Replay rp : p.getData().replays.getList()) reps.add(describe(rp, live));
+                for (Replay rp : ref.film.replays.getList()) reps.add(describe(rp, live));
                 m.put("openFilmReplays", reps);
             }
             return m;
         });
 
         r.add("scene_list_actors", (a, mc) -> {
-            Film f = BbsFilms.open(defaultFilm(a)).film;
+            BbsFilms.Ref ref = BbsFilms.open(defaultFilm(a));
+            BbsFilms.ensureReplayUids(ref);
+            Film f = ref.film;
             Map<String, Map<String, Object>> live = tryLive(mc);
             List<Map<String, Object>> out = new ArrayList<>();
             for (Replay rp : f.replays.getList()) out.add(describe(rp, live));
@@ -108,10 +92,10 @@ public final class SceneTools {
             Replay rp = BbsFilms.replay(f, a.get("replay").getAsString());
             Map<String, Map<String, Object>> live = tryLive(mc);
             Map<String, Object> m = new LinkedHashMap<>();
-            m.put("replay", rp.uuid.get());
-            if (live == null) { m.put("link", "unknown"); m.put("reason", "Entity links can only be read in singleplayer"); }
-            else if (live.containsKey(rp.uuid.get())) { m.put("link", "live"); m.put("entity", live.get(rp.uuid.get())); }
-            else { m.put("link", "none"); m.put("reason", "No ActorEntity is playing this replay right now (film playback is not running)"); }
+            m.put("replay", rp.uid.get());
+            if (live == null) { m.put("link", "unknown"); m.put("reason", "BBS 3.0 does not expose a public replay-to-ActorEntity mapping"); }
+            else if (live.containsKey(rp.uid.get())) { m.put("link", "live"); m.put("entity", live.get(rp.uid.get())); }
+            else { m.put("link", "unknown"); m.put("reason", "BBS 3.0 does not expose a public replay-to-ActorEntity mapping"); }
             return m;
         });
 
@@ -121,6 +105,8 @@ public final class SceneTools {
                 throw new ToolException("model_not_found", "No BBS model '" + model + "'. Use bbs_list_models.");
             BbsFilms.Ref ref = BbsFilms.open(a.get("film").getAsString());
             Replay rp = ref.film.replays.addReplay();
+            rp.actor.set(true);
+            rp.ensureUid();
             ModelForm form = new ModelForm();
             form.model.set(model);
             rp.form.set(form);
@@ -130,7 +116,7 @@ public final class SceneTools {
             rp.keyframes.z.insert(0F, a.get("z").getAsDouble());
             if (a.has("yaw")) rp.keyframes.yaw.insert(0F, a.get("yaw").getAsDouble());
             BbsFilms.persist(ref);
-            return Map.of("replay", rp.uuid.get(), "model", model, "note", "Actor exists in the film timeline; it appears in the world when the film plays.");
+            return Map.of("replay", rp.uid.get(), "model", model, "note", "Actor exists in the film timeline; it appears in the world when the film plays.");
         });
 
         r.add("scene_remove_actor", (a, mc) -> {

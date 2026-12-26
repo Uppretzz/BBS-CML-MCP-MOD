@@ -826,7 +826,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "channel": {
      "type": "string"
@@ -856,7 +856,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "channel": {
      "type": "string"
@@ -895,7 +895,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "channel": {
      "type": "string"
@@ -935,7 +935,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "bone": {
      "type": "string"
@@ -965,7 +965,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "bone": {
      "type": "string"
@@ -1086,7 +1086,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "channel": {
      "type": "string"
@@ -1274,7 +1274,7 @@
  },
  {
   "name": "scene_get_actor_entity_relationship",
-  "description": "Resolve whether a replay has a live ActorEntity; reports 'none' explicitly when unlinked. [read, scene]",
+  "description": "Report the replay UID and best-effort live ActorEntity relationship; BBS 3.0 currently does not expose the public replay-to-entity mapping. [read, scene]",
   "access": "read",
   "authority": "scene",
   "inputSchema": {
@@ -1289,7 +1289,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     }
    },
    "required": [
@@ -1358,7 +1358,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "confirm": {
      "description": "Must be true for destructive operations",
@@ -1388,7 +1388,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "tick": {
      "type": "number",
@@ -1521,6 +1521,7 @@
      "enum": [
       "all",
       "camera",
+      "pov",
       "screen",
       "action"
      ]
@@ -1553,7 +1554,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "module": {
      "type": "string"
@@ -1605,7 +1606,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "module": {
      "type": "string"
@@ -1650,7 +1651,7 @@
  },
  {
   "name": "bbs_create_clip",
-  "description": "Create any clip type registered in the selected BBS camera, screen-effects, or replay-action factory. [modify, bbs]",
+  "description": "Create a clip from the BBS camera, replay POV, or replay-action factory. POV and action tracks require a replay UID. [modify, bbs]",
   "access": "modify",
   "authority": "bbs",
   "inputSchema": {
@@ -1666,6 +1667,7 @@
      "type": "string",
      "enum": [
       "camera",
+      "pov",
       "screen",
       "action"
      ]
@@ -1673,7 +1675,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "type": {
      "type": "string"
@@ -1712,7 +1714,7 @@
  },
  {
   "name": "bbs_remove_clip",
-  "description": "Remove a camera, screen-effects, or replay-action clip by index. Requires confirm=true. [destructive, bbs]",
+  "description": "Remove a camera, replay POV, or replay-action clip by index. POV and action tracks require a replay UID; requires confirm=true. [destructive, bbs]",
   "access": "destructive",
   "authority": "bbs",
   "inputSchema": {
@@ -1728,6 +1730,7 @@
      "type": "string",
      "enum": [
       "camera",
+      "pov",
       "screen",
       "action"
      ]
@@ -1735,7 +1738,7 @@
     "replay": {
      "type": "string",
      "minLength": 1,
-     "description": "Replay (actor) uuid inside the film"
+     "description": "Replay UID inside the film (stable identifier returned by bbs_list_replays)"
     },
     "index": {
      "type": "integer",

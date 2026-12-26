@@ -332,7 +332,7 @@
     "name": "scene_get_actor_entity_relationship",
     "access": "read",
     "authority": "scene",
-    "description": "Resolve whether a replay has a live ActorEntity; reports 'none' explicitly when unlinked.",
+    "description": "Report the replay UID and best-effort live ActorEntity relationship; BBS 3.0 currently does not expose the public replay-to-entity mapping.",
     "implemented": true
   },
   {
@@ -409,14 +409,14 @@
     "name": "bbs_create_clip",
     "access": "modify",
     "authority": "bbs",
-    "description": "Create any clip type registered in the selected BBS camera, screen-effects, or replay-action factory.",
+    "description": "Create a clip from the BBS camera, replay POV, or replay-action factory. POV and action tracks require a replay UID.",
     "implemented": true
   },
   {
     "name": "bbs_remove_clip",
     "access": "destructive",
     "authority": "bbs",
-    "description": "Remove a camera, screen-effects, or replay-action clip by index. Requires confirm=true.",
+    "description": "Remove a camera, replay POV, or replay-action clip by index. POV and action tracks require a replay UID; requires confirm=true.",
     "implemented": true
   }
 ]

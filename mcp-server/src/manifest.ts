@@ -29,7 +29,7 @@ export interface ToolDef {
 const pos = { x: z.number().int(), y: z.number().int(), z: z.number().int() };
 const dim = z.string().optional().describe("Dimension id, e.g. minecraft:overworld. Defaults to the player's.");
 const film = z.string().min(1).describe("BBS film (project) id");
-const replay = z.string().min(1).describe("Replay (actor) uuid inside the film");
+const replay = z.string().min(1).describe("Replay UID inside the film (stable identifier returned by bbs_list_replays)");
 const confirm = z.boolean().optional().describe("Must be true for destructive operations");
 
 const t = (name: string, access: Access, authority: Authority, description: string, shape: ZodRawShape = {}): ToolDef =>
@@ -116,7 +116,7 @@ export const TOOLS: ToolDef[] = [
   // ---- Scene (Minecraft + BBS)
   t("scene_get_overview", "read", "scene", "Combined snapshot: player, nearby entities, open film, replays and their entity links."),
   t("scene_list_actors", "read", "scene", "BBS replays with their world position (if live) and linked Minecraft entity uuid.", { film: film.optional() }),
-  t("scene_get_actor_entity_relationship", "read", "scene", "Resolve whether a replay has a live ActorEntity; reports 'none' explicitly when unlinked.", { film, replay }),
+  t("scene_get_actor_entity_relationship", "read", "scene", "Report the replay UID and best-effort live ActorEntity relationship; BBS 3.0 currently does not expose the public replay-to-entity mapping.", { film, replay }),
   t("scene_create_actor", "modify", "scene", "Create a BBS actor (replay) using a BBS model at a world position and save the film.",
     { film, model: z.string(), x: z.number(), y: z.number(), z: z.number(), yaw: z.number().optional(), label: z.string().max(64).optional() }),
   t("scene_remove_actor", "destructive", "scene", "Remove a BBS actor (replay) from a film.", { film, replay, confirm }),
@@ -132,19 +132,19 @@ export const TOOLS: ToolDef[] = [
   t("bbs_get_editor_context", "read", "bbs", "Inspect the current BBS dashboard and active film editor context."),
   t("bbs_list_settings_modules", "read", "bbs", "List BBS settings modules and their categories."),
   t("bbs_list_clip_types", "read", "bbs", "List clip types registered at runtime by BBS and compatible addons.",
-    { track: z.enum(["all", "camera", "screen", "action"]).optional() }),
+    { track: z.enum(["all", "camera", "pov", "screen", "action"]).optional() }),
   t("bbs_inspect_value_tree", "read", "bbs", "Inspect the native BBS value tree for a film, replay, or settings category. Paths use dot notation; output is bounded.",
     { scope: z.enum(["film", "replay", "settings"]), film: film.optional(), replay: replay.optional(), module: z.string().optional(), category: z.string().optional(),
       path: z.string().optional(), maxDepth: z.number().int().min(1).max(10).optional(), maxNodes: z.number().int().min(10).max(2000).optional() }),
   t("bbs_set_value", "modify", "bbs", "Change a typed leaf value in a BBS film, replay, or settings category, then save through BBS. Structural groups and lists require dedicated actions.",
     { scope: z.enum(["film", "replay", "settings"]), film: film.optional(), replay: replay.optional(), module: z.string().optional(), category: z.string().optional(),
       path: z.string(), value: z.union([z.string(), z.number(), z.boolean(), z.record(z.string(), z.any()), z.array(z.any())]) }),
-  t("bbs_create_clip", "modify", "bbs", "Create any clip type registered in the selected BBS camera, screen-effects, or replay-action factory.",
-    { film, track: z.enum(["camera", "screen", "action"]), replay: replay.optional(), type: z.string(), tick: z.number().int().min(0),
+  t("bbs_create_clip", "modify", "bbs", "Create a clip from the BBS camera, replay POV, or replay-action factory. POV and action tracks require a replay UID.",
+    { film, track: z.enum(["camera", "pov", "screen", "action"]), replay: replay.optional(), type: z.string(), tick: z.number().int().min(0),
       duration: z.number().int().min(1).max(1000000), layer: z.number().int().min(0).max(1000000).optional(),
       properties: z.record(z.string(), z.any()).optional() }),
-  t("bbs_remove_clip", "destructive", "bbs", "Remove a camera, screen-effects, or replay-action clip by index. Requires confirm=true.",
-    { film, track: z.enum(["camera", "screen", "action"]), replay: replay.optional(), index: z.number().int().min(0), confirm }),
+  t("bbs_remove_clip", "destructive", "bbs", "Remove a camera, replay POV, or replay-action clip by index. POV and action tracks require a replay UID; requires confirm=true.",
+    { film, track: z.enum(["camera", "pov", "screen", "action"]), replay: replay.optional(), index: z.number().int().min(0), confirm }),
 ];
 
 /**

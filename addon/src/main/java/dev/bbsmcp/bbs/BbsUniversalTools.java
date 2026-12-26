@@ -43,6 +43,7 @@ import java.util.Map;
  * This deliberately does not invoke arbitrary Java methods or use reflective writes.
  */
 public final class BbsUniversalTools {
+    private static final int MAX_CLIP_DURATION_TICKS = 1_000_000;
     private static final int DEFAULT_MAX_DEPTH = 6;
     private static final int DEFAULT_MAX_NODES = 600;
     private static final int MAX_DEPTH = 10;
@@ -84,15 +85,15 @@ public final class BbsUniversalTools {
     private static Object capabilities() {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("modId", "bbs");
-        out.put("cml", BBSMod.IS_CML);
+        out.put("cml", true);
         out.put("version", FabricLoader.getInstance().getModContainer("bbs")
             .map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("unknown"));
         out.put("controlModel", "BBS native ValueGroup / ValueList / clip factories");
         out.put("safeValueScopes", List.of("film", "replay", "settings"));
-        out.put("clipTracks", List.of("camera", "screen", "action"));
+        out.put("clipTracks", List.of("camera", "pov", "action"));
         out.put("clipTypes", Map.of(
             "camera", factoryInfo(BBSMod.getFactoryCameraClips()),
-            "screen", factoryInfo(BBSMod.getFactoryScreenClips()),
+            "pov", factoryInfo(BBSMod.getFactoryPovClips()),
             "action", factoryInfo(BBSMod.getFactoryActionClips())
         ));
         out.put("formTypes", new ArrayList<>(BBSMod.getForms().getStringKeys()));
@@ -118,7 +119,7 @@ public final class BbsUniversalTools {
 
     private static Object editorContext() {
         Map<String, Object> out = new LinkedHashMap<>();
-        UIDashboard dashboard = BBSModClient.peekDashboard();
+        UIDashboard dashboard = BBSModClient.getDashboardIfCreated();
         out.put("dashboardOpen", dashboard != null);
         UIFilmPanel panel = dashboard == null ? null : dashboard.getPanel(UIFilmPanel.class);
         out.put("filmEditorOpen", panel != null && panel.getData() != null);
@@ -144,10 +145,10 @@ public final class BbsUniversalTools {
         String track = args.has("track") ? args.get("track").getAsString() : "all";
         Map<String, Object> result = new LinkedHashMap<>();
         if (track.equals("all") || track.equals("camera")) result.put("camera", factoryInfo(BBSMod.getFactoryCameraClips()));
-        if (track.equals("all") || track.equals("screen")) result.put("screen", factoryInfo(BBSMod.getFactoryScreenClips()));
+        if (track.equals("all") || track.equals("pov") || track.equals("screen")) result.put("pov", factoryInfo(BBSMod.getFactoryPovClips()));
         if (track.equals("all") || track.equals("action")) result.put("action", factoryInfo(BBSMod.getFactoryActionClips()));
-        if (!track.equals("all") && !track.equals("camera") && !track.equals("screen") && !track.equals("action")) {
-            throw new ToolException("bad_args", "track must be camera, screen, action, or all");
+        if (!track.equals("all") && !track.equals("camera") && !track.equals("pov") && !track.equals("screen") && !track.equals("action")) {
+            throw new ToolException("bad_args", "track must be camera, pov (legacy alias: screen), action, or all");
         }
         return result;
     }
@@ -260,7 +261,7 @@ public final class BbsUniversalTools {
         int tick = args.get("tick").getAsInt();
         int duration = args.get("duration").getAsInt();
         if (tick < 0) throw new ToolException("bad_args", "tick must be >= 0");
-        if (duration < 1 || duration > Clip.MAX_DURATION_TICKS) throw new ToolException("bad_args", "duration must be between 1 and " + Clip.MAX_DURATION_TICKS + " ticks");
+        if (duration < 1 || duration > MAX_CLIP_DURATION_TICKS) throw new ToolException("bad_args", "duration must be between 1 and " + MAX_CLIP_DURATION_TICKS + " ticks");
 
         BbsFilms.Ref ref = BbsFilms.open(filmId);
         MapFactory<Clip, ClipFactoryData> factory;
@@ -269,10 +270,11 @@ public final class BbsUniversalTools {
         if (track.equals("camera")) {
             factory = BBSMod.getFactoryCameraClips();
             destination = ref.film.camera;
-        } else if (track.equals("screen")) {
-            factory = BBSMod.getFactoryScreenClips();
-            // BBS 1.20.1 migrates the legacy screen list into the unified camera timeline.
-            destination = ref.film.camera;
+        } else if (track.equals("pov") || track.equals("screen")) {
+            if (!args.has("replay")) throw new ToolException("bad_args", "replay is required for track=pov");
+            replay = BbsFilms.replay(ref.film, args.get("replay").getAsString());
+            factory = BBSMod.getFactoryPovClips();
+            destination = replay.pov.actions;
         } else if (track.equals("action")) {
             if (!args.has("replay")) throw new ToolException("bad_args", "replay is required for track=action");
             replay = BbsFilms.replay(ref.film, args.get("replay").getAsString());
@@ -318,7 +320,7 @@ public final class BbsUniversalTools {
         result.put("tick", clip.tick.get());
         result.put("duration", clip.duration.get());
         result.put("layer", clip.layer.get());
-        if (replay != null) result.put("replay", replay.uuid.get());
+        if (replay != null) result.put("replay", replay.uid.get());
         return result;
     }
 
@@ -329,13 +331,16 @@ public final class BbsUniversalTools {
         BbsFilms.Ref ref = BbsFilms.open(filmId);
         Clips clips;
         String replayId = null;
-        if (track.equals("camera") || track.equals("screen")) {
+        if (track.equals("camera")) {
             clips = ref.film.camera;
+        } else if (track.equals("pov") || track.equals("screen")) {
+            replayId = requiredString(args, "replay");
+            clips = BbsFilms.replay(ref.film, replayId).pov.actions;
         } else if (track.equals("action")) {
             replayId = requiredString(args, "replay");
             clips = BbsFilms.replay(ref.film, replayId).actions;
         } else {
-            throw new ToolException("bad_args", "track must be camera, screen, or action");
+            throw new ToolException("bad_args", "track must be camera, pov (legacy alias: screen), or action");
         }
         if (index < 0 || index >= clips.get().size()) throw new ToolException("not_found", "clip index is out of range");
         Clip removed = clips.get(index);
@@ -348,7 +353,7 @@ public final class BbsUniversalTools {
         result.put("index", index);
         String removedType;
         if (track.equals("action")) removedType = String.valueOf(BBSMod.getFactoryActionClips().getTypeSilent(removed));
-        else if (track.equals("screen")) removedType = String.valueOf(BBSMod.getFactoryScreenClips().getTypeSilent(removed));
+        else if (track.equals("pov") || track.equals("screen")) removedType = String.valueOf(BBSMod.getFactoryPovClips().getTypeSilent(removed));
         else removedType = String.valueOf(BBSMod.getFactoryCameraClips().getTypeSilent(removed));
         result.put("type", removedType);
         result.put("remaining", clips.get().size());

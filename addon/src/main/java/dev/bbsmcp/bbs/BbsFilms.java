@@ -35,7 +35,7 @@ final class BbsFilms {
 
     static Ref open(String id) throws ToolException {
         validateId(id);
-        UIDashboard dash = BBSModClient.peekDashboard();   // peek never builds the UI
+        UIDashboard dash = BBSModClient.getDashboardIfCreated();   // peek never builds the UI
         if (dash != null) {
             UIFilmPanel panel = dash.getPanel(UIFilmPanel.class);
             if (panel != null && panel.getData() != null && id.equals(panel.getData().getId())) return new Ref(id, panel.getData(), panel);
@@ -55,9 +55,20 @@ final class BbsFilms {
         if (!ok) throw new ToolException("save_failed", "BBS refused to save " + r.id);
     }
 
-    static Replay replay(Film f, String uuid) throws ToolException {
-        for (Replay r : f.replays.getList()) if (uuid.equals(r.uuid.get())) return r;
-        throw new ToolException("not_found", "No replay with uuid " + uuid + " (see bbs_list_replays)");
+    static void ensureReplayUids(Ref ref) throws ToolException {
+        boolean changed = false;
+        for (Replay replay : ref.film.replays.getList()) {
+            if (replay.uid.get().isEmpty()) {
+                replay.ensureUid();
+                changed = true;
+            }
+        }
+        if (changed) persist(ref);
+    }
+
+    static Replay replay(Film f, String uid) throws ToolException {
+        for (Replay r : f.replays.getList()) if (uid.equals(r.uid.get())) return r;
+        throw new ToolException("not_found", "No replay with uid " + uid + " (see bbs_list_replays)");
     }
 
     static KeyframeChannel<?> channel(Replay r, String name) throws ToolException {

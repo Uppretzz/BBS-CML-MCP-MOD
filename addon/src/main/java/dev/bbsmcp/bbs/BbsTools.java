@@ -20,7 +20,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.util.*;
 
 /**
- * Read-only BBS tools. Checked against BBS-CML-LEGACY branch 1.20.1 (commit 365fc09).
+ * Read-only BBS tools. Checked against BBS CML 3.0 branch 1.20.1.
  * BBS terms: film = project, replay = actor timeline, form = visual (model, mob, block...).
  * Only loaded when the "bbs" mod is present.
  */
@@ -49,11 +49,11 @@ public final class BbsTools {
         r.add("bbs_status", (a, mc) -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("version", FabricLoader.getInstance().getModContainer("bbs").get().getMetadata().getVersion().getFriendlyString());
-            m.put("cml", BBSMod.IS_CML);
+            m.put("cml", true);
             Collection<String> keys = null;
             try { keys = BBSMod.getFilms().getKeys(); } catch (Throwable ignored) {}
             m.put("filmCount", keys == null ? null : keys.size());
-            mchorse.bbs_mod.ui.dashboard.UIDashboard d = BBSModClient.peekDashboard();
+            mchorse.bbs_mod.ui.dashboard.UIDashboard d = BBSModClient.getDashboardIfCreated();
             String open = null;
             if (d != null) {
                 var p = d.getPanel(mchorse.bbs_mod.ui.film.UIFilmPanel.class);
@@ -114,11 +114,13 @@ public final class BbsTools {
         });
 
         r.add("bbs_list_replays", (a, mc) -> {
-            Film f = BbsFilms.open(a.get("film").getAsString()).film;
+            BbsFilms.Ref ref = BbsFilms.open(a.get("film").getAsString());
+            BbsFilms.ensureReplayUids(ref);
+            Film f = ref.film;
             List<Map<String, Object>> out = new ArrayList<>();
             for (Replay rp : f.replays.getList()) {
                 Map<String, Object> e = new LinkedHashMap<>();
-                e.put("uuid", rp.uuid.get());
+                e.put("uid", rp.uid.get());
                 e.put("label", rp.getName());
                 e.put("isGroup", rp.isGroup.get());
                 Form form = rp.form.get();

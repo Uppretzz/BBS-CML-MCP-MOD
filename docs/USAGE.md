@@ -11,7 +11,7 @@ Tidak perlu Node.js untuk mode ini.
 ## 2. Persyaratan
 
 * Minecraft Java 1.20.1, Fabric Loader, Fabric API
-* Mod **BBS CML** untuk 1.20.1 (opsional; tanpa BBS, tool `bbs_*` dan `scene_*` otomatis nonaktif)
+* Mod **BBS CML 3.0** untuk 1.20.1 (opsional; tanpa BBS, tool `bbs_*` dan `scene_*` otomatis nonaktif)
 * Java 17 untuk **bermain** (Minecraft 1.20.1), OpenCode
 * **JDK 21** hanya jika Anda membangun mod dari source sendiri (Fabric Loom 1.17 + Gradle 9 membutuhkannya; hasil kompilasi tetap Java 17)
 
@@ -90,7 +90,7 @@ wajib `confirm=true`. `fill_region` / `replace_blocks` di atas 4096 blok juga wa
   butuh server bawaan. Di multiplayer hanya `minecraft_execute_command` yang bisa dipakai, dan izin server tetap berlaku.
   Mod tidak pernah melewati sistem izin.
 * **Aktor BBS bukan otomatis entitas Minecraft.** Aktor (replay) baru punya entitas hidup ketika film diputar.
-  `scene_get_actor_entity_relationship` mengatakan `none` kalau memang tidak terhubung.
+  Pada BBS CML 3.0, relasi replay-ke-ActorEntity belum dapat dipastikan melalui API publik; tool melaporkannya sebagai `unknown`, bukan menebak.
 * Jika film sedang **terbuka di editor BBS**, perubahan dilakukan pada film yang terbuka itu lalu disimpan lewat editor.
   Tampilan timeline mungkin baru segar setelah Anda menutup dan membuka ulang film.
 * `bbs_set_bone_transform` mengubah **pose statis** model, bukan animasi. Untuk gerakan sepanjang waktu pakai keyframe

@@ -44,7 +44,7 @@ public final class McpProtocol {
         r.add("capabilities", caps);
         JsonObject info = new JsonObject();
         info.addProperty("name", "bbs-minecraft-mcp-bridge");
-        info.addProperty("version", "0.2.0");
+        info.addProperty("version", "0.3.0");
         r.add("serverInfo", info);
         r.addProperty("instructions",
             "Controls a running Minecraft 1.20.1 client and BBS CML. In BBS a project is a 'film' and an actor is a 'replay'. " +
