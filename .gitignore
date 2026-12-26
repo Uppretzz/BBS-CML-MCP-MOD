@@ -1,0 +1,5 @@
+addon/libs/
+addon/build/
+addon/.gradle/
+node_modules/
+mcp-server/dist/

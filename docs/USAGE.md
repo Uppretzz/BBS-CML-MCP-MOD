@@ -12,7 +12,8 @@ Tidak perlu Node.js untuk mode ini.
 
 * Minecraft Java 1.20.1, Fabric Loader, Fabric API
 * Mod **BBS CML** untuk 1.20.1 (opsional; tanpa BBS, tool `bbs_*` dan `scene_*` otomatis nonaktif)
-* Java 17, OpenCode
+* Java 17 untuk **bermain** (Minecraft 1.20.1), OpenCode
+* **JDK 21** hanya jika Anda membangun mod dari source sendiri (Fabric Loom 1.17 + Gradle 9 membutuhkannya; hasil kompilasi tetap Java 17)
 
 ## 3. Instalasi
 
@@ -128,7 +129,7 @@ git push -u origin main
 
 Tab **Actions** akan membuat artefak `addon-jar` (`bbs-minecraft-mcp-bridge-1.20.1.jar` + `.sha256`).
 Untuk rilis: `git tag v0.2.0 && git push origin v0.2.0`.
-Workflow membangun BBS CML (branch 1.20.1) sendiri sebagai dependensi compile-only; BBS **tidak** dibundel ke JAR kita.
+Workflow memakai JDK 21 dan membangun BBS CML (branch 1.20.1, commit dipin di `BBS_REF` pada `build.yml`) sendiri sebagai dependensi compile-only; BBS **tidak** dibundel ke JAR kita.
 
 ## 12. Adaptor stdio Node (opsional)
 

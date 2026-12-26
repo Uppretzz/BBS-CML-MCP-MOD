@@ -7,16 +7,32 @@ on:
   workflow_dispatch:   # tombol "Run workflow" manual di tab Actions
 
 permissions:
-  contents: write   # needed only for the release step on tags
+  contents: write   # hanya dipakai oleh job release pada tag v*
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # BBS CML dipakai sebagai dependensi compile-only. Dipin ke commit branch 1.20.1 yang API-nya
+  # sudah diverifikasi terhadap kode addon. Ganti nilainya untuk menguji versi BBS yang lebih baru.
+  BBS_REPO: ElGatoPro300/BBS-CML-LEGACY
+  BBS_REF: 365fc09c24ca649c62738b8b67be281b0e5894fd
 
 jobs:
   mcp-server:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: mcp-server } }
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp-server
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: mcp-server/package-lock.json }
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -26,32 +42,81 @@ jobs:
           node scripts-export-tools.mjs
           git diff --exit-code -- ../addon/src/main/resources/bbs_mcp_tools.json ../docs/tools.json
       - uses: actions/upload-artifact@v4
-        with: { name: mcp-server-dist, path: "mcp-server/dist\nmcp-server/package.json\nmcp-server/package-lock.json" }
+        with:
+          name: mcp-server-dist
+          if-no-files-found: error
+          path: |
+            mcp-server/dist
+            mcp-server/package.json
+            mcp-server/package-lock.json
 
   addon:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: addon } }
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - name: Checkout BBS CML (branch 1.20.1, pinned commit)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.BBS_REPO }}
+          ref: ${{ env.BBS_REF }}
+          path: bbs-src
+
+      # Fabric Loom 1.17 (dipakai BBS dan addon ini) dan Gradle 9.x membutuhkan JDK 21 untuk MENJALANKAN build.
+      # Kode tetap dikompilasi ke target Java 17 (options.release = 17 di addon/build.gradle) agar jalan di Minecraft 1.20.1.
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with:
+          distribution: temurin
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build BBS CML (branch 1.20.1) as a compile-only dependency
-        working-directory: .
+
+      - name: Show toolchain
         run: |
-          git clone --depth 1 --branch 1.20.1 https://github.com/ElGatoPro300/BBS-CML-LEGACY.git bbs-src
-          (cd bbs-src && chmod +x gradlew && ./gradlew build -x test --no-daemon)
+          java -version
+          echo "JAVA_HOME=$JAVA_HOME"
+
+      - name: Build BBS CML (compile-only dependency)
+        working-directory: bbs-src
+        run: |
+          chmod +x gradlew
+          ./gradlew remapJar --no-daemon --stacktrace
+
+      - name: Stage BBS jar for the addon
+        run: |
+          JAR=$(ls bbs-src/build/libs/*.jar | grep -vE -- '-(sources|dev|javadoc)\.jar$' | head -n1)
+          if [ -z "$JAR" ]; then echo "BBS jar not found:"; ls -la bbs-src/build/libs; exit 1; fi
+          echo "Using $JAR"
           mkdir -p addon/libs
-          cp "$(ls bbs-src/build/libs/*.jar | grep -v -- '-sources' | head -n1)" addon/libs/bbs-cml.jar
-      - run: chmod +x gradlew && ./gradlew build --no-daemon
-      - name: Validate JAR
+          cp "$JAR" addon/libs/bbs-cml.jar
+
+      - name: Build addon
+        working-directory: addon
         run: |
-          JAR=$(ls build/libs/bbs-minecraft-mcp-bridge-1.20.1.jar)
-          unzip -p "$JAR" fabric.mod.json | python3 -c "import json,sys; m=json.load(sys.stdin); assert m['id']=='bbs_mcp_bridge'; assert 'mchorse' not in ' '.join(__import__('zipfile').ZipFile('$JAR').namelist()), 'BBS classes must not be bundled'"
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: Validate JAR
+        working-directory: addon
+        run: |
+          JAR=build/libs/bbs-minecraft-mcp-bridge-1.20.1.jar
+          test -f "$JAR" || { echo "Expected $JAR"; ls -la build/libs; exit 1; }
+          unzip -p "$JAR" fabric.mod.json | python3 -c "import json,sys; m=json.load(sys.stdin); assert m['id']=='bbs_mcp_bridge', m['id']"
+          if unzip -l "$JAR" | grep -q "mchorse/"; then echo "BBS classes must not be bundled"; exit 1; fi
+          unzip -l "$JAR" | grep -q "bbs_mcp_tools.json" || { echo "tool schema resource missing"; exit 1; }
+          echo "JAR OK"
+
       - name: SHA256
-        run: cd build/libs && sha256sum bbs-minecraft-mcp-bridge-1.20.1.jar | tee bbs-minecraft-mcp-bridge-1.20.1.jar.sha256
+        working-directory: addon/build/libs
+        run: sha256sum bbs-minecraft-mcp-bridge-1.20.1.jar | tee bbs-minecraft-mcp-bridge-1.20.1.jar.sha256
+
       - uses: actions/upload-artifact@v4
-        with: { name: addon-jar, path: "addon/build/libs/bbs-minecraft-mcp-bridge-1.20.1.jar*" }
+        with:
+          name: addon-jar
+          if-no-files-found: error
+          path: |
+            addon/build/libs/bbs-minecraft-mcp-bridge-1.20.1.jar
+            addon/build/libs/bbs-minecraft-mcp-bridge-1.20.1.jar.sha256
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -59,6 +124,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
+        with:
+          name: addon-jar
+          path: release
       - uses: softprops/action-gh-release@v2
-        with: { files: "**/*" }
-        
+        with:
+          files: |
+            release/*.jar
+            release/*.sha256

@@ -20,6 +20,7 @@ processResources {
 	filesMatching("fabric.mod.json") { expand "version": "0.2.0" }
 }
 
+// Build tooling (Loom 1.17 + Gradle 9) runs on JDK 21, but the mod itself targets Java 17 (Minecraft 1.20.1).
 tasks.withType(JavaCompile).configureEach { it.options.release = 17 }
 java {
 	sourceCompatibility = JavaVersion.VERSION_17
