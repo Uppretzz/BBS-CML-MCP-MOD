@@ -62,12 +62,12 @@ jobs:
           ref: ${{ env.BBS_REF }}
           path: bbs-src
 
-      # BBS CML 3.0 memakai Loom 1.19; JDK 21 menjalankan Gradle/Loom.
-      # Addon tetap menargetkan Java 17 agar kompatibel dengan Minecraft 1.20.1.
-      - uses: actions/setup-java@v4
+      # BBS CML 3.0's Fabric Loom requires JDK 25 to run Gradle.
+      # Addon bytecode still targets Java 17 via addon/build.gradle.
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Show toolchain
